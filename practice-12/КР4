@@ -1,0 +1,60 @@
+-------- Пересылаемое сообщение --------
+От кого: Georgii Korobitsyn <5657779@mail.ru>
+Кому: ogovovo <ogovovo@bk.ru>
+Дата: Понедельник, 7 декабря 2026, 18:39 +03:00
+Тема: Rhys
+ 
+ 
+ 
+import { readConfig } from '../src/config.js';
+import { createPool } from '../src/db.js';
+import { buildListTasksQuery } from '../src/query-builders.js';
+ 
+// Функция подключения к БД, получения задач и вывода результата
+async function showTasksFromDatabase() {
+  // 1. Получаем настройки подключения
+  const config = readConfig();
+ 
+  // 2. Создаём пул подключений PostgreSQL
+  const pool = createPool(config.connectionString);
+ 
+  try {
+    console.log('Подключение к PostgreSQL...');
+ 
+    // 3. Формируем фильтр для поиска невыполненных задач
+    const filters = {
+      completed: false,
+      priority: null,
+      categoryId: null,
+      q: '',
+    };
+ 
+    // 4. Строим SQL-запрос
+    const query = buildListTasksQuery(filters);
+ 
+    console.log('\nСгенерированный SQL:');
+    console.log(query.text.trim());
+ 
+    console.log('\nПараметры запроса:');
+    console.log(query.values);
+ 
+    // 5. Отправляем запрос в базу данных
+    const result = await pool.query(query);
+ 
+    // 6. Выводим полученные записи
+    console.log('\nДанные из таблицы tasks:');
+    console.table(result.rows);
+ 
+    console.log('Количество полученных задач:', result.rowCount);
+ 
+  } catch (error) {
+    console.error('Ошибка работы с базой данных:', error.message);
+  } finally {
+    // 7. Закрываем пул подключений
+    await pool.end();
+    console.log('\nПодключение закрыто.');
+  }
+}
+ 
+// Запускаем функцию
+showTasksFromDatabase();
