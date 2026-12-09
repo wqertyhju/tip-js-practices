@@ -1,0 +1,12 @@
+﻿node_modules
+.git
+.github
+tests
+docs
+coverage
+.env
+.env.*
+*.log
+*.md
+!package.json
+!package-lock.json
